@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Nimistu/lahend-mcp",
+  "title": "lahend.ee — Estonian court decisions",
+  "description": "Estonian case law: full-text search of court decisions, each linked to the companies named in it. Free, no API key.",
+  "websiteUrl": "https://lahend.ee",
+  "repository": {
+    "url": "https://github.com/Nimistu/lahend-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://lahend.ee/api/lahend-mcp/mcp"
+    },
+    {
+      "type": "sse",
+      "url": "https://lahend.ee/api/lahend-mcp/sse"
+    }
+  ]
+}
