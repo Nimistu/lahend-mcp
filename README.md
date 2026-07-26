@@ -1,120 +1,97 @@
-# lahend MCP — Estonian court decisions for AI assistants
+# lahend.ee MCP server
 
-Connect any MCP-compatible AI assistant (Claude, Cursor, ChatGPT, and more) to the
-**full published case law of the Estonian courts** — civil, administrative and criminal
-decisions from Riigi Teataja. Search the actual decision text, read a ruling in full, or
-pull every case involving a given company — in plain language, **free, no API key,
-read-only**.
+Free, no-API-key MCP server for **Estonian law**: court decisions, legislation
+paragraph by paragraph, and EU law in Estonian - with the citation index that
+links them to each other.
 
-Powered by **[lahend.ee](https://lahend.ee)**, a free, ad-free court-decision search
-engine that indexes the Riigi Teataja corpus and links every ruling to the companies
-named in it (via the Estonian Business Register / [nimistu.ee](https://nimistu.ee)).
+```
+https://lahend.ee/api/lahend-mcp/mcp     (streamable HTTP)
+https://lahend.ee/api/lahend-mcp/sse     (SSE)
+```
 
-- **Endpoint (Streamable HTTP):** `https://lahend.ee/api/lahend-mcp/mcp`
-- **Free** — no API key, no signup, read-only
-- **Full-text** — searches the decision text, not just metadata
-- **Company-linked** — every ruling ties to the companies it names
+No key, no sign-up, no rate limit worth mentioning. Data comes from Riigi
+Teataja, EUR-Lex and HUDOC; company links come from the Estonian Business
+Register via [nimistu.ee](https://nimistu.ee).
 
-## Why this over a Riigi Teataja API wrapper
+## What it can do
 
-Riigi Teataja publishes the decisions; lahend.ee makes them *usable* for an agent:
+**Legislation is served in full**, not just case law - each paragraph is
+addressable on its own, with every ruling that has ever cited it. That link is
+the point of the server: 3.05 million citations extracted from 346,000
+decisions, so you can ask what a statute means *in practice* rather than what
+it says.
 
-- **Full-text search** over the decision body, inflection-tolerant, with exact `"quoted
-  phrases"` — not just title/metadata lookups.
-- **Company ↔ case-law join** — `rulings_by_company` returns every decision naming a
-  company by its 8-digit registry code, with each party's role (claimant / defendant).
-  No other Estonian legal tool exposes this.
-- **Browsable structure** — courts and areas of law with live counts, as filters.
-- **ChatGPT-compatible** `search` + `fetch`, so the same server works across clients.
+### Case law
 
-## Quick start
+| Tool | What it does |
+| --- | --- |
+| `search_rulings` | Full-text ruling search with optional filters: court name, case type (civil/administrative/criminal), area of law (asja_kategooria) and a decision-date range |
+| `rulings_by_company` | Given an 8-digit Estonian registry code (registrikood), return every court decision that names that company, with its role (claimant/defendant/etc.) and the other parties |
+| `recent_rulings` | The newest published rulings (by decision date), across all courts and areas of law |
+| `list_courts` | All Estonian courts that have published decisions, each with its ruling count |
+| `list_categories` | All areas of law (asja_kategooria) present in the corpus, each with its ruling count |
 
-### Claude Code
+### Legislation
+
+| Tool | What it does |
+| --- | --- |
+| `get_law_section` | Return a single § of an Estonian act, addressed the way lawyers cite it: an abbreviation and a number, e.g |
+| `search_law_sections` | Full-text search across the paragraphs of every in-force Estonian act (4M+ sections) |
+| `search_laws` | Find Estonian acts by title or abbreviation (KarS, TsMS, VÕS…) |
+| `law_versions` | List an act's redaktsioonid (consolidated versions) with their validity ranges, newest first |
+
+### Rulings ↔ statute
+
+| Tool | What it does |
+| --- | --- |
+| `rulings_citing_section` | Given an act abbreviation and a §, return the court decisions that actually cite it, newest first, with a total count |
+| `sections_cited_by_ruling` | Given a ruling id (from `search`), list the statute paragraphs it cites, with the lõiked named and each § resolved to its act |
+| `most_cited_sections` | The statute paragraphs cited by the most court decisions, ranked |
+
+### EU law in Estonian
+
+| Tool | What it does |
+| --- | --- |
+| `eu_law_search` | Search EU regulations and directives, and Court of Justice / European Court of Human Rights judgments, by Estonian title or case number |
+| `eu_act` | Fetch an EU regulation or directive by CELEX (e.g |
+| `estonian_rulings_citing_eu_law` | Given a CELEX (an act like '32016R0679', or a Court of Justice judgment like '62014CJ0362'), return the Estonian court decisions that cite it |
+| `eu_law_cited_by_ruling` | Given an Estonian ruling id (from `search`), list the EU instruments it cites - regulations, directives and Court of Justice judgments - with the articles named where the decision names them |
+| `most_cited_eu_law` | Ranked by how many Estonian decisions cite them |
+
+### Cross-register
+
+| Tool | What it does |
+| --- | --- |
+| `authority_documents_for_ruling` | Given a ruling id, return documents from Estonian public-authority document registers that name the same companies - procurement files, licences, correspondence, inspections |
+
+### Generic (ChatGPT/Claude connectors)
+
+| Tool | What it does |
+| --- | --- |
+| `search` | Full-text search across Estonian LAW - both court decisions (civil, administrative and criminal rulings) and legislation (acts and their individual paragraphs), from Riigi Teataja, indexed by lahend.ee |
+| `fetch` | Retrieve the full text + metadata for any `id` returned by `search` |
+
+## Add it
+
+Claude Code:
 
 ```bash
 claude mcp add --transport http lahend https://lahend.ee/api/lahend-mcp/mcp
 ```
 
-### Cursor
+Any client that takes a remote MCP URL works the same way. `search` and
+`fetch` are present so the ChatGPT and Claude connector UIs work out of the
+box; the named tools above are better when you know what you want.
 
-Add to `~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project):
+## Examples
 
-```json
-{
-  "mcpServers": {
-    "lahend": {
-      "url": "https://lahend.ee/api/lahend-mcp/mcp"
-    }
-  }
-}
-```
+- *"What does TLS § 88 say, and how have the courts applied it?"* -
+  `get_law_section` then `rulings_citing_section`.
+- *"Which Estonian decisions apply the GDPR?"* -
+  `estonian_rulings_citing_eu_law` with CELEX `32016R0679`.
+- *"Which provisions does this ruling turn on?"* - `sections_cited_by_ruling`.
 
-### Claude Desktop and other clients
+## Licence
 
-```json
-{
-  "mcpServers": {
-    "lahend": {
-      "url": "https://lahend.ee/api/lahend-mcp/mcp"
-    }
-  }
-}
-```
-
-Stdio-only clients can bridge via [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
-
-```json
-{
-  "mcpServers": {
-    "lahend": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://lahend.ee/api/lahend-mcp/mcp"]
-    }
-  }
-}
-```
-
-**Transports:** Streamable HTTP at `https://lahend.ee/api/lahend-mcp/mcp` (recommended) ·
-SSE at `https://lahend.ee/api/lahend-mcp/sse`.
-
-## What you can ask
-
-You talk to it in natural language — you don't need to know case numbers or tool details.
-
-- Find Estonian rulings about `kahju hüvitamine` (damages)
-- Show me the full text of case `2-26-111516/11`
-- Every court case involving company registry code 16887028, and their outcomes
-- Recent bankruptcy (`pankrot`) decisions
-- Which courts have the most decisions? Which areas of law?
-- Administrative-court rulings on `korrakaitse` since 2026-01-01
-
-## Tools
-
-Seven tools over the full lahend.ee corpus:
-
-| Tool | What it does |
-| --- | --- |
-| **search** | Full-text ruling search; returns matches with a stable id + lahend.ee URL (ChatGPT-compatible) |
-| **fetch** | A decision's full text + metadata by id (ChatGPT-compatible) |
-| **search_rulings** | Filtered search: court, case type (civil/administrative/criminal), area of law, date range |
-| **rulings_by_company** | Every ruling naming a company, by registry code, with each party's role — unique to lahend.ee |
-| **list_courts** | All courts, with decision counts |
-| **list_categories** | All areas of law, with decision counts |
-| **recent_rulings** | The newest published decisions |
-
-## Data sources and attribution
-
-Decisions are **Riigi Teataja open data**, reused under the Riigi Teataja Act. Natural
-persons are anonymised by the courts. Company links come from
-[nimistu.ee](https://nimistu.ee), which aggregates the Estonian Business Register and
-related open data.
-
-- Website — <https://lahend.ee>
-- MCP connection page — <https://lahend.ee/mcp>
-- Company data — <https://nimistu.ee>
-
-## License
-
-The configuration examples and documentation in this repository are released under the
-[MIT License](LICENSE). The lahend.ee service and the underlying Riigi Teataja data have
-their own terms.
+Source data is public. Built and run by Nimistu MTÜ (reg. 80673204), a
+non-profit; free to use and free of advertising.
