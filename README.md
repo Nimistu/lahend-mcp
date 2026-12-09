@@ -17,12 +17,12 @@ Register via [nimistu.ee](https://nimistu.ee).
 
 **Legislation is served in full**, not just case law - each paragraph is
 addressable on its own, with every ruling that has ever cited it. That link is
-the point of the server: 3.05 million citations extracted from the decision
-texts, so you can ask what a statute means *in practice* rather than what it
+the point of the server: 5.16 million statute citations extracted from the
+decision texts, so you can ask what a statute means *in practice* rather than what it
 says.
 
-The corpus is **564,503 rulings**. Citations were extracted from **324,968** of
-them - the rest either cite no statute or state it in a form the extractor does
+The corpus is **572,258 rulings** in full text (9 December 2026). Statute
+citations were extracted from **545,979** of them - the rest either cite no statute or state it in a form the extractor does
 not resolve. Two further coverage limits are worth knowing before you rely on a
 negative result:
 
