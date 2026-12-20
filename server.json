@@ -8,15 +8,11 @@
     "url": "https://github.com/Nimistu/lahend-mcp",
     "source": "github"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "remotes": [
     {
       "type": "streamable-http",
       "url": "https://lahend.ee/api/lahend-mcp/mcp"
-    },
-    {
-      "type": "sse",
-      "url": "https://lahend.ee/api/lahend-mcp/sse"
     }
   ]
 }

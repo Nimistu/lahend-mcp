@@ -6,10 +6,9 @@ links them to each other.
 
 ```
 https://lahend.ee/api/lahend-mcp/mcp     (streamable HTTP)
-https://lahend.ee/api/lahend-mcp/sse     (SSE)
 ```
 
-No key, no sign-up, no rate limit worth mentioning. Data comes from Riigi
+No key and no sign-up. Data comes from Riigi
 Teataja, EUR-Lex and HUDOC; company links come from the Estonian Business
 Register via [nimistu.ee](https://nimistu.ee).
 
@@ -21,7 +20,7 @@ the point of the server: 5.16 million statute citations extracted from the
 decision texts, so you can ask what a statute means *in practice* rather than what it
 says.
 
-The corpus is **572,258 rulings** in full text (9 December 2026). Statute
+The corpus held **573,134 rulings** on 20 December 2026, almost all in full text. Statute
 citations were extracted from **545,979** of them - the rest either cite no statute or state it in a form the extractor does
 not resolve. Two further coverage limits are worth knowing before you rely on a
 negative result:
@@ -49,7 +48,7 @@ negative result:
 | Tool | What it does |
 | --- | --- |
 | `get_law_section` | Return a single § of an Estonian act, addressed the way lawyers cite it: an abbreviation and a number, e.g |
-| `search_law_sections` | Full-text search across the paragraphs of every in-force Estonian act (4M+ sections) |
+| `search_law_sections` | Full-text search across the paragraphs of Estonian legislation |
 | `search_laws` | Find Estonian acts by title or abbreviation (KarS, TsMS, VÕS…) |
 | `law_versions` | List an act's redaktsioonid (consolidated versions) with their validity ranges, newest first |
 
